@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId = "com.lenznode.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 28
-        versionCode = 234
-        versionName = "2.2.14"
+        versionCode = 235
+        versionName = "2.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

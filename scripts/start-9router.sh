@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 # ==============================================================================
 # LenzNode — Pengelola Layanan 9Router AI Gateway (Port 20128)
 # ==============================================================================

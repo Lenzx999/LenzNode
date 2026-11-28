@@ -6,6 +6,20 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ---
 
+## v2.3.0 (2026-11-29)
+
+### 100% Native Android Runtime (Zero PRoot & Zero Ubuntu) + `lenz-pkg`
+* **Migrasi Total ke Native Android (`minSdk = 24` / Android 7.0 – 16)**:
+  * Menghapus lapisan emulasi **Ubuntu 22.04 + PRoot + BusyBox** (`libproot.so`, `libbusybox.so`) sehingga Node.js, Bot WhatsApp, server website, dan perintah Terminal berjalan langsung di atas sistem Android (zero `ptrace` overhead, setara kecepatan Termux asli).
+  * Menambahkan `NativePackageHelper.kt` yang mengunduh bootstrap resmi Android-7+ (`aarch64` / `arm`), memasang `nodejs-lts`, `git`, `openssh`, `termux-auth`, dan `cloudflared` secara native dengan relokasi prefix 27-byte in-place ke `/data/data/com.lenznode.app/{usr,home}`.
+  * Menghadirkan pengelola paket bawaan `lenz-pkg.js` (perintah `pkg` / `apt` / `apt-get`) agar pengguna APK tetap bebas memasang paket seperti `python`, `php`, `ffmpeg`, dll. langsung di Terminal.
+  * Menghapus pembatasan `NODE_OPTIONS="--max-old-space-size=128"` dari sesi Terminal pengguna agar aplikasi berat maupun bot tidak kekurangan memori.
+* **Standarisasi Jalur & Nama File APK**:
+  * Memperbarui `panel/server.js`, `index.html`, dan skrip `apps/*/install.sh` agar bekerja seragam memakai `$PREFIX`, `~/workspace`, dan `passwd` Termux di APK maupun Termux CLI.
+  * Menyederhanakan nama berkas rilis menjadi **`LenzNode-arm64-v8a.apk`** (64-bit) dan **`LenzNode-armeabi-v7a.apk`** (32-bit) untuk Android 7.0 – 16, serta menempatkan Termux CLI untuk Android 5.0 – 6.x.
+
+---
+
 ## v2.2.12 (2026-11-27)
 
 ### Live Streaming Terminal, ZArchiver `+` FAB, Smart Live Logs & UI Polish

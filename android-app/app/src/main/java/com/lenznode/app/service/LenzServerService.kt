@@ -167,10 +167,10 @@ class LenzServerService : Service() {
             updateState(
                 phase = ServerPhase.INSTALLING_ROOTFS,
                 progress = 2,
-                statusText = "Menyiapkan rootfs Linux minimal...",
+                statusText = "Menyiapkan runtime Android native...",
                 errorMessage = null
             )
-            appendLog("Memulai instalasi bootstrap LenzNode...")
+            appendLog("Memulai instalasi runtime native LenzNode...")
 
             val setupResult = rootfsManager.runBootstrapSetup(
                 onLine = { line -> appendLog(line) },

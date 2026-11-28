@@ -40,22 +40,39 @@ object NativeFileShareHelper {
             return canonicalTarget
         }
 
-        val rootfsDir = File(filesDir, "rootfs").canonicalFile
-        val relative = when {
-            normalizedInput == "/" -> ""
-            normalizedInput.startsWith("/") -> normalizedInput.trimStart('/')
-            normalizedInput.startsWith("~/") -> "root/" + normalizedInput.removePrefix("~/")
-            normalizedInput == "~" -> "root"
-            else -> "root/$normalizedInput"
+        val dataRoot = (filesDir.parentFile ?: filesDir).canonicalFile
+        val legacyRootfs = File(filesDir, "rootfs")
+        val useLegacyRootfs = legacyRootfs.exists() && !File(dataRoot, "usr").exists()
+        val allowedRoot = if (useLegacyRootfs) legacyRootfs.canonicalFile else dataRoot
+        val defaultHome = if (useLegacyRootfs) File(allowedRoot, "root") else File(allowedRoot, "home")
+
+        val candidate: File = when {
+            normalizedInput == NativePackageHelper.NEW_PREFIX_STR ||
+                normalizedInput.startsWith("${NativePackageHelper.NEW_PREFIX_STR}/") -> {
+                val rel = normalizedInput.removePrefix(NativePackageHelper.NEW_PREFIX_STR).trimStart('/')
+                if (rel.isEmpty()) allowedRoot else File(allowedRoot, rel)
+            }
+            normalizedInput == "/" -> allowedRoot
+            normalizedInput == "~" -> defaultHome
+            normalizedInput.startsWith("~/") -> File(defaultHome, normalizedInput.removePrefix("~/"))
+            normalizedInput == "/root" || normalizedInput.startsWith("/root/") -> {
+                val rel = normalizedInput.removePrefix("/root").trimStart('/')
+                if (rel.isEmpty()) defaultHome else File(defaultHome, rel)
+            }
+            normalizedInput.startsWith(allowedRoot.path.replace('\\', '/') + "/") ||
+                normalizedInput == allowedRoot.path.replace('\\', '/') -> {
+                File(normalizedInput)
+            }
+            normalizedInput.startsWith("/") -> File(allowedRoot, normalizedInput.trimStart('/'))
+            else -> File(defaultHome, normalizedInput)
         }
 
-        val candidate = if (relative.isEmpty()) rootfsDir else File(rootfsDir, relative)
         val canonicalTarget = candidate.canonicalFile
-        val rootPath = rootfsDir.path
+        val rootPath = allowedRoot.path
         val targetPath = canonicalTarget.path
         val rootPrefix = if (rootPath.endsWith(File.separator)) rootPath else rootPath + File.separator
         if (targetPath != rootPath && !targetPath.startsWith(rootPrefix)) {
-            throw SecurityException("Akses path di luar rootfs ditolak: $rawServerPath")
+            throw SecurityException("Akses path di luar direktori aplikasi ditolak: $rawServerPath")
         }
         return canonicalTarget
     }

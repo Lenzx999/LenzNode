@@ -17,41 +17,62 @@ import java.net.URL
 class RootfsManager(private val context: Context) {
 
     val filesDir: File = context.filesDir
+    val runtimeRoot: File = filesDir.parentFile ?: filesDir
+    val usrDir: File = File(runtimeRoot, "usr")
+    val homeDir: File = File(runtimeRoot, "home")
+    val tmpDir: File = File(usrDir, "tmp")
+    val appDir: File = File(homeDir, "LenzNode")
+    val workspaceDir: File = File(homeDir, "workspace")
     val nativeLibDir: String = context.applicationInfo.nativeLibraryDir
     val bootstrapDir: File = File(filesDir, "bootstrap")
     val bundleDir: File = File(filesDir, "lenznode-bundle")
-    val rootfsDir: File = File(filesDir, "rootfs")
-    val tmpDir: File = File(filesDir, "tmp")
     val cacheDir: File = File(filesDir, "cache")
-    val homeDir: File = File(filesDir, "home")
-    val logsDir: File = File(filesDir, "logs")
+    val logsDir: File = File(appDir, "logs")
+    val legacyRootfsDir: File = File(filesDir, "rootfs")
 
     private val bootstrapMarker: File
-        get() = File(rootfsDir, ".lenznode_bootstrapped")
+        get() = File(usrDir, ".lenznode_bootstrapped")
 
     private val readyMarker: File
-        get() = File(rootfsDir, "root/.lenznode-ready")
+        get() = File(homeDir, ".lenznode-ready")
 
-    private val rootfsPanelEntry: File
-        get() = File(rootfsDir, "root/LenzNode/panel/server.js")
+    private val panelEntry: File
+        get() = File(appDir, "panel/server.js")
+
+    private val bashBinary: File
+        get() = File(usrDir, "bin/bash")
+
+    private val nodeBinary: File
+        get() = File(usrDir, "bin/node")
+
+    private val sshdBinary: File
+        get() = File(usrDir, "bin/sshd")
 
     private val bundleVersionFile: File
         get() = File(bundleDir, ".bundle_version")
 
-    fun resolveLinuxArch(): String {
-        val abi = AbiHelper.resolvePrimaryAbi(Build.SUPPORTED_ABIS ?: emptyArray())
-        return AbiHelper.resolveLinuxArch(abi)
-    }
+    fun resolvePrimaryAbi(): String = AbiHelper.resolvePrimaryAbi(Build.SUPPORTED_ABIS ?: emptyArray())
+
+    fun resolveLinuxArch(): String = AbiHelper.resolveLinuxArch(resolvePrimaryAbi())
+
+    fun resolveTermuxArch(): String = AbiHelper.resolveTermuxArch(resolvePrimaryAbi())
 
     fun isBootstrapped(): Boolean {
-        return (bootstrapMarker.exists() || readyMarker.exists()) && rootfsPanelEntry.exists()
+        return (bootstrapMarker.exists() || readyMarker.exists()) &&
+            bashBinary.exists() &&
+            nodeBinary.exists() &&
+            panelEntry.exists()
     }
 
     fun ensureDirectories() {
-        listOf(bootstrapDir, bundleDir, tmpDir, cacheDir, homeDir, logsDir).forEach { dir ->
+        listOf(bootstrapDir, bundleDir, usrDir, homeDir, tmpDir, cacheDir, appDir, workspaceDir, logsDir).forEach { dir ->
             if (!dir.exists()) {
                 dir.mkdirs()
             }
+        }
+        try {
+            android.system.Os.chmod(tmpDir.absolutePath, 511) // 0777
+        } catch (_: Throwable) {
         }
     }
 
@@ -59,7 +80,7 @@ class RootfsManager(private val context: Context) {
         ensureDirectories()
         copyAssetTree(context.assets, "bootstrap", bootstrapDir)
         bootstrapDir.listFiles()?.forEach { file ->
-            if (file.name.endsWith(".sh")) {
+            if (file.name.endsWith(".sh") || file.name.endsWith(".js")) {
                 file.setExecutable(true, false)
             }
         }
@@ -103,142 +124,86 @@ class RootfsManager(private val context: Context) {
     }
 
     fun clearBootstrap() {
-        if (rootfsDir.exists()) {
-            rootfsDir.deleteRecursively()
-        }
-        if (tmpDir.exists()) {
-            tmpDir.deleteRecursively()
-        }
+        cleanupOrphanedProcesses()
+        if (usrDir.exists()) usrDir.deleteRecursively()
+        if (appDir.exists()) appDir.deleteRecursively()
+        if (readyMarker.exists()) readyMarker.delete()
+        if (legacyRootfsDir.exists()) legacyRootfsDir.deleteRecursively()
+        val oldTmp = File(filesDir, "tmp")
+        if (oldTmp.exists()) oldTmp.deleteRecursively()
         ensureDirectories()
     }
 
-    fun ensureRootfsTarball(
-        linuxArch: String,
+    private fun ensureBootstrapExtracted(
+        termuxArch: String,
         onLine: (String) -> Unit,
         onProgress: (ProgressUpdate) -> Unit
-    ): File? {
-        ensureDirectories()
-        val fileName = AbiHelper.rootfsTarballName(linuxArch)
-        val targetFile = File(cacheDir, fileName)
-        if (targetFile.exists() && targetFile.length() > 5_000_000L) {
-            onLine("Cache rootfs ditemukan: ${targetFile.name}")
-            onProgress(ProgressUpdate(20, "Berkas rootfs Ubuntu siap diekstrak."))
-            return targetFile
+    ) {
+        val tarBin = File(usrDir, "bin/tar")
+        val statusFile = File(usrDir, "var/lib/dpkg/status")
+        if (bashBinary.exists() && tarBin.exists() && statusFile.exists()) {
+            onLine("Lingkungan sistem dasar ($termuxArch) sudah terpasang.")
+            onProgress(ProgressUpdate(40, "Lingkungan dasar siap digunakan.", com.lenznode.app.model.ServerPhase.INSTALLING_ROOTFS))
+            return
         }
 
-        val downloadUrl = "https://cdimage.ubuntu.com/ubuntu-base/releases/22.04/release/$fileName"
-        val partFile = File(cacheDir, "$fileName.part")
-        if (partFile.exists()) {
-            partFile.delete()
-        }
-
-        onLine("Mengunduh $fileName dari Ubuntu Base...")
-        onProgress(ProgressUpdate(5, "Mengunduh base Linux Ubuntu ($linuxArch)..."))
-
-        return try {
-            var currentUrl = downloadUrl
-            var connection: HttpURLConnection? = null
-            var redirects = 0
-            while (redirects < 5) {
-                val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
-                    instanceFollowRedirects = false
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    requestMethod = "GET"
-                    setRequestProperty("User-Agent", "LenzNode-Android/${BuildConfig.VERSION_NAME}")
-                }
-                val code = conn.responseCode
-                if (code in 301..308) {
-                    val loc = conn.getHeaderField("Location")
-                    conn.disconnect()
-                    if (loc.isNullOrBlank()) break
-                    currentUrl = URL(URL(currentUrl), loc).toString()
-                    redirects++
-                    continue
-                }
-                connection = conn
-                break
-            }
-
-            val conn = connection ?: throw IllegalStateException("Koneksi gagal dibuat")
-            try {
-                val status = conn.responseCode
-                if (status !in 200..299) {
-                    throw IllegalStateException("HTTP $status saat mengunduh rootfs")
-                }
-                val totalBytes = conn.contentLengthLong
-                var downloaded = 0L
-                var lastPct = 5
-
-                conn.inputStream.use { input ->
-                    FileOutputStream(partFile).use { output ->
-                        val buffer = ByteArray(16 * 1024)
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read <= 0) break
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            if (totalBytes > 0) {
-                                val pct = 5 + ((downloaded * 15) / totalBytes).toInt().coerceIn(0, 15)
-                                if (pct != lastPct) {
-                                    lastPct = pct
-                                    val mbDone = downloaded / (1024 * 1024)
-                                    val mbTotal = totalBytes / (1024 * 1024)
-                                    onProgress(ProgressUpdate(pct, "Mengunduh Ubuntu Base (${mbDone}/${mbTotal} MB)..."))
-                                }
-                            }
-                        }
+        val zipName = AbiHelper.bootstrapZipName(termuxArch)
+        val zipFile = File(cacheDir, zipName)
+        if (!zipFile.exists() || zipFile.length() < 10_000_000L) {
+            val url = "${NativePackageHelper.BOOTSTRAP_BASE_URL}/$zipName"
+            onLine("Mengunduh runtime Android native ($zipName)...")
+            onProgress(ProgressUpdate(5, "Mengunduh runtime Android ($termuxArch)...", com.lenznode.app.model.ServerPhase.INSTALLING_ROOTFS))
+            var lastPct = 5
+            NativePackageHelper.downloadFile(url, zipFile) { downloaded, total ->
+                if (total > 0) {
+                    val pct = 5 + ((downloaded * 20) / total).toInt().coerceIn(0, 20)
+                    if (pct != lastPct) {
+                        lastPct = pct
+                        val mbDone = downloaded / (1024 * 1024)
+                        val mbTotal = total / (1024 * 1024)
+                        onProgress(ProgressUpdate(pct, "Mengunduh runtime Android (${mbDone}/${mbTotal} MB)...", com.lenznode.app.model.ServerPhase.INSTALLING_ROOTFS))
                     }
                 }
-            } finally {
-                conn.disconnect()
             }
-
-            val partSize = partFile.length()
-            if (partSize < 5_000_000L) {
-                partFile.delete()
-                throw IllegalStateException("Ukuran file unduhan tidak valid ($partSize byte)")
-            }
-            if (targetFile.exists()) targetFile.delete()
-            if (!partFile.renameTo(targetFile)) {
-                partFile.copyTo(targetFile, overwrite = true)
-                partFile.delete()
-            }
-            onLine("Unduhan rootfs selesai: ${targetFile.length() / (1024 * 1024)} MB")
-            onProgress(ProgressUpdate(20, "Unduhan Ubuntu Base selesai."))
-            targetFile
-        } catch (e: Exception) {
-            if (partFile.exists()) partFile.delete()
-            onLine("Peringatan pra-unduh rootfs: ${e.message}. Mencoba via skrip bootstrap...")
-            null
+            onLine("Unduhan selesai: ${zipFile.length() / (1024 * 1024)} MB")
         }
+
+        onProgress(ProgressUpdate(28, "Mengekstrak runtime Android native...", com.lenznode.app.model.ServerPhase.INSTALLING_ROOTFS))
+        onLine("Mengekstrak $zipName & menyesuaikan path ke ${NativePackageHelper.NEW_PREFIX_STR}...")
+        val count = NativePackageHelper.extractBootstrapZip(zipFile, usrDir) { n ->
+            if (n % 250 == 0) {
+                val pct = (28 + (n / 180)).coerceIn(28, 42)
+                onProgress(ProgressUpdate(pct, "Menyiapkan sistem ($n berkas)...", com.lenznode.app.model.ServerPhase.INSTALLING_ROOTFS))
+            }
+        }
+        zipFile.delete()
+        onLine("Ekstraksi selesai ($count berkas siap berjalan native).")
+        onProgress(ProgressUpdate(43, "Runtime dasar berhasil dipasang.", com.lenznode.app.model.ServerPhase.INSTALLING_DEPS))
     }
 
-    fun buildEnvironment(linuxArch: String, tarball: File? = null): Map<String, String> {
-        val loader = File(nativeLibDir, "libproot-loader.so").absolutePath
-        val loader32 = File(nativeLibDir, "libproot-loader32.so")
-        val env = linkedMapOf(
+    fun buildEnvironment(linuxArch: String = resolveLinuxArch()): Map<String, String> {
+        val usrPath = usrDir.absolutePath
+        val binDir = "$usrPath/bin"
+        return linkedMapOf(
+            "PREFIX" to usrPath,
+            "HOME" to homeDir.absolutePath,
+            "USER" to "lenznode",
+            "TMPDIR" to tmpDir.absolutePath,
             "FILES_DIR" to filesDir.absolutePath,
-            "NATIVE_LIB_DIR" to nativeLibDir,
-            "PROOT_TMP_DIR" to tmpDir.absolutePath,
-            "PROOT_LOADER" to loader,
-            "LD_LIBRARY_PATH" to nativeLibDir,
+            "RUNTIME_ROOT" to runtimeRoot.absolutePath,
+            "LD_LIBRARY_PATH" to "$usrPath/lib",
+            "SSL_CERT_FILE" to "$usrPath/etc/tls/cert.pem",
+            "GIT_EXEC_PATH" to "$usrPath/libexec/git-core",
+            "GIT_TEMPLATE_DIR" to "$usrPath/share/git-core/templates",
             "LENZ_BRIDGE_URL" to "http://127.0.0.1:48080",
             "LENZ_APP_MODE" to "android-apk",
             "LENZ_ARCH" to linuxArch,
             "PANEL_PORT" to "8080",
             "SSH_PORT" to "2222",
-            "HOME" to homeDir.absolutePath,
-            "TMPDIR" to tmpDir.absolutePath,
-            "PATH" to "$nativeLibDir:/system/bin:/system/xbin"
+            "LANG" to "C.UTF-8",
+            "TERM" to "xterm-256color",
+            "PATH" to "$binDir:$binDir/applets:/system/bin:/system/xbin"
         )
-        if (loader32.exists()) {
-            env["PROOT_LOADER_32"] = loader32.absolutePath
-        }
-        if (tarball != null && tarball.exists()) {
-            env["ROOTFS_TARBALL"] = tarball.absolutePath
-        }
-        return env
     }
 
     fun runBootstrapSetup(
@@ -247,18 +212,38 @@ class RootfsManager(private val context: Context) {
     ): Result<Unit> {
         return try {
             extractAssetsIfNeeded()
+            if (legacyRootfsDir.exists()) {
+                onLine("Membersihkan sisa runtime PRoot versi lama...")
+                legacyRootfsDir.deleteRecursively()
+            }
+
             val linuxArch = resolveLinuxArch()
-            val tarball = ensureRootfsTarball(linuxArch, onLine, onProgress)
+            val termuxArch = resolveTermuxArch()
+
+            ensureBootstrapExtracted(termuxArch, onLine, onProgress)
+
+            if (!nodeBinary.exists() || !sshdBinary.exists() || !File(usrDir, "bin/git").exists() || !File(usrDir, "bin/cloudflared").exists()) {
+                NativePackageHelper.installPackages(
+                    targets = listOf("nodejs-lts", "git", "openssh", "termux-auth", "cloudflared"),
+                    usrDir = usrDir,
+                    cacheDir = cacheDir,
+                    termuxArch = termuxArch,
+                    onLine = onLine,
+                    onProgress = { pct, msg ->
+                        onProgress(ProgressUpdate(pct, msg, com.lenznode.app.model.ServerPhase.INSTALLING_DEPS))
+                    }
+                )
+            }
+
             val script = File(bootstrapDir, "setup-lenznode.sh")
             if (!script.exists()) {
                 return Result.failure(IllegalStateException("Skrip setup-lenznode.sh tidak ditemukan di aset."))
             }
 
-            val shellCmd = buildShellCommand(script)
-            val pb = ProcessBuilder(shellCmd).apply {
-                directory(filesDir)
+            val pb = ProcessBuilder(buildShellCommand(script)).apply {
+                directory(homeDir)
                 redirectErrorStream(true)
-                environment().putAll(buildEnvironment(linuxArch, tarball))
+                environment().putAll(buildEnvironment(linuxArch))
             }
 
             val process = pb.start()
@@ -278,10 +263,10 @@ class RootfsManager(private val context: Context) {
 
             val exitCode = process.waitFor()
             if (exitCode != 0) {
-                return Result.failure(IllegalStateException("Instalasi runtime berhenti dengan kode $exitCode"))
+                return Result.failure(IllegalStateException("Konfigurasi runtime berhenti dengan kode $exitCode"))
             }
-            if (!rootfsPanelEntry.exists()) {
-                return Result.failure(IllegalStateException("Panel server.js tidak ditemukan setelah instalasi rootfs."))
+            if (!panelEntry.exists()) {
+                return Result.failure(IllegalStateException("Panel server.js tidak ditemukan setelah instalasi."))
             }
             if (!bootstrapMarker.exists()) {
                 bootstrapMarker.writeText("ok\n")
@@ -297,7 +282,7 @@ class RootfsManager(private val context: Context) {
         cleanupOrphanedProcesses()
         BundleCrypto.syncBundleIfNewer(
             bundleDir = bundleDir,
-            targetAppDir = File(rootfsDir, "root/LenzNode"),
+            targetAppDir = appDir,
             fallbackBundleVersion = BuildConfig.VERSION_NAME
         )
         val linuxArch = resolveLinuxArch()
@@ -306,7 +291,7 @@ class RootfsManager(private val context: Context) {
             throw IllegalStateException("Skrip start-lenznode-app.sh tidak ditemukan.")
         }
         val pb = ProcessBuilder(buildShellCommand(script)).apply {
-            directory(filesDir)
+            directory(homeDir)
             redirectErrorStream(true)
             environment().putAll(buildEnvironment(linuxArch))
         }
@@ -337,10 +322,10 @@ class RootfsManager(private val context: Context) {
         val myPid = android.os.Process.myPid()
         val pidFiles = listOf(
             File(tmpDir, "lenz-node.pid"),
-            File(tmpDir, "lenz-proot.pid"),
-            File(rootfsDir, "tmp/lenz-node.pid"),
-            File(rootfsDir, "tmp/lenz-proot.pid"),
-            File(rootfsDir, "run/sshd.pid")
+            File(tmpDir, "lenz-supervisor.pid"),
+            File(usrDir, "var/run/sshd.pid"),
+            File(filesDir, "tmp/lenz-node.pid"),
+            File(filesDir, "tmp/lenz-proot.pid")
         )
 
         val pidsToKill = linkedSetOf<Int>()
@@ -355,7 +340,6 @@ class RootfsManager(private val context: Context) {
             }
         }
 
-        // Send graceful SIGTERM first, then SIGKILL if still alive
         for (pid in pidsToKill) {
             try {
                 android.system.Os.kill(pid, android.system.OsConstants.SIGTERM)
@@ -375,7 +359,6 @@ class RootfsManager(private val context: Context) {
             }
         }
 
-        // Clean up any stale cloudflared / node / proot processes belonging to this app sandbox via /proc
         killResidualSandboxProcesses(myPid)
 
         for (pidFile in pidFiles) {
@@ -388,7 +371,14 @@ class RootfsManager(private val context: Context) {
 
     private fun killResidualSandboxProcesses(myPid: Int) {
         val myUid = android.os.Process.myUid()
-        val markers = listOf("libproot.so", "/root/LenzNode/panel/server.js", "cloudflared", "sshd")
+        val markers = listOf(
+            "panel/server.js",
+            "start-lenznode-app.sh",
+            "cloudflared",
+            "sshd",
+            "${usrDir.absolutePath}/bin/node",
+            "${NativePackageHelper.NEW_PREFIX_STR}/usr/bin/node"
+        )
         try {
             val procDir = File("/proc")
             val entries = procDir.listFiles() ?: return
@@ -438,7 +428,6 @@ class RootfsManager(private val context: Context) {
                     return true
                 }
             } catch (_: Exception) {
-                // Server belum siap menerima koneksi
             } finally {
                 try {
                     conn?.disconnect()
@@ -455,8 +444,12 @@ class RootfsManager(private val context: Context) {
     }
 
     private fun buildShellCommand(script: File): List<String> {
-        // Use Android native Bionic /system/bin/sh to avoid musl static busybox SIGSYS under untrusted_app seccomp
-        return listOf("/system/bin/sh", script.absolutePath)
+        val shell = if (bashBinary.exists() && bashBinary.canExecute()) {
+            bashBinary.absolutePath
+        } else {
+            "/system/bin/sh"
+        }
+        return listOf(shell, script.absolutePath)
     }
 
     private fun copyAssetTree(assets: AssetManager, assetPath: String, destDir: File) {

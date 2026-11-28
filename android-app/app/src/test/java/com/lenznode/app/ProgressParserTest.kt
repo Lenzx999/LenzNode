@@ -10,11 +10,11 @@ import org.junit.Test
 class ProgressParserTest {
 
     @Test
-    fun `parses basic progress line for rootfs stage`() {
-        val result = ProgressParser.parseLine("[PROGRESS:18] Mengekstrak rootfs Ubuntu 22.04...")
+    fun `parses basic progress line for runtime bootstrap stage`() {
+        val result = ProgressParser.parseLine("[PROGRESS:18] Mengekstrak runtime Android native...")
         assertNotNull(result)
         assertEquals(18, result!!.progress)
-        assertEquals("Mengekstrak rootfs Ubuntu 22.04...", result.message)
+        assertEquals("Mengekstrak runtime Android native...", result.message)
         assertEquals(ServerPhase.INSTALLING_ROOTFS, result.suggestedPhase)
     }
 
@@ -38,7 +38,7 @@ class ProgressParserTest {
 
     @Test
     fun `returns null for regular log lines without progress marker`() {
-        assertNull(ProgressParser.parseLine("Get:1 http://ports.ubuntu.com/ubuntu-ports jammy InRelease"))
+        assertNull(ProgressParser.parseLine("[1/4] Mengunduh openssl 3.4.0..."))
         assertNull(ProgressParser.parseLine(""))
     }
 }

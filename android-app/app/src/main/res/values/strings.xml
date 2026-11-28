@@ -5,7 +5,7 @@
     <string name="mode_title">LenzNode</string>
     <string name="mode_subtitle">Pilih mode penggunaan perangkat ini</string>
     <string name="mode_host_title">Jadikan HP Ini Server</string>
-    <string name="mode_host_desc">Jalankan Ubuntu PRoot, Node.js, dan SSH langsung di perangkat ini.</string>
+    <string name="mode_host_desc">Jalankan Node.js, OpenSSH, dan Terminal native langsung di perangkat ini.</string>
     <string name="mode_remote_title">Akses Server HP Lain</string>
     <string name="mode_remote_desc">Hubungkan ke server LenzNode lain lewat IP Wi-Fi lokal atau tunnel.</string>
     <string name="btn_switch_mode">Ganti Mode</string>
@@ -14,8 +14,8 @@
     <string name="remote_subtitle">Klien Remote</string>
 
     <string name="phase_idle">Menyiapkan layanan</string>
-    <string name="phase_installing_rootfs">Mengunduh &amp; mengekstrak Linux rootfs</string>
-    <string name="phase_installing_deps">Menginstal dependensi LenzNode</string>
+    <string name="phase_installing_rootfs">Mengunduh &amp; mengekstrak runtime Android</string>
+    <string name="phase_installing_deps">Menginstal paket LenzNode</string>
     <string name="phase_starting">Menjalankan server dashboard</string>
     <string name="phase_running">Server aktif</string>
     <string name="phase_stopped">Server dihentikan</string>
@@ -45,8 +45,8 @@
     <string name="remote_err_empty_url">Alamat server wajib diisi.</string>
     <string name="remote_err_empty_token">Token akses wajib diisi.</string>
 
-    <string name="reinstall_confirm_title">Reset Runtime Linux?</string>
-    <string name="reinstall_confirm_message">Lingkungan Linux rootfs akan diinstal ulang dari awal. Paket tambahan yang diinstal lewat terminal akan dihapus. Lanjutkan?</string>
+    <string name="reinstall_confirm_title">Reset Runtime Server?</string>
+    <string name="reinstall_confirm_message">Lingkungan runtime dan paket tambahan yang diinstal lewat terminal akan diinstal ulang dari awal. Data di folder workspace tetap aman. Lanjutkan?</string>
     <string name="dialog_confirm">Lanjutkan</string>
     <string name="dialog_cancel">Batal</string>
 

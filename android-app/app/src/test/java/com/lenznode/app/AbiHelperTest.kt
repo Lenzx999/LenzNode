@@ -24,15 +24,20 @@ class AbiHelperTest {
     }
 
     @Test
-    fun `maps android abis to linux and cloudflared architectures`() {
+    fun `maps android abis to linux, termux and cloudflared architectures`() {
         assertEquals("arm64", AbiHelper.resolveLinuxArch("arm64-v8a"))
         assertEquals("armhf", AbiHelper.resolveLinuxArch("armeabi-v7a"))
         assertEquals("amd64", AbiHelper.resolveLinuxArch("x86_64"))
         assertEquals("i386", AbiHelper.resolveLinuxArch("x86"))
 
+        assertEquals("aarch64", AbiHelper.resolveTermuxArch("arm64-v8a"))
+        assertEquals("arm", AbiHelper.resolveTermuxArch("armeabi-v7a"))
+        assertEquals("x86_64", AbiHelper.resolveTermuxArch("x86_64"))
+        assertEquals("i686", AbiHelper.resolveTermuxArch("x86"))
+
         assertEquals("arm64", AbiHelper.resolveCloudflaredArch("arm64-v8a"))
         assertEquals("arm", AbiHelper.resolveCloudflaredArch("armeabi-v7a"))
-        assertEquals("ubuntu-base-22.04.5-base-arm64.tar.gz", AbiHelper.rootfsTarballName("arm64"))
-        assertEquals("ubuntu-base-22.04.5-base-armhf.tar.gz", AbiHelper.rootfsTarballName("armhf"))
+        assertEquals("bootstrap-aarch64.zip", AbiHelper.bootstrapZipName("aarch64"))
+        assertEquals("bootstrap-arm.zip", AbiHelper.bootstrapZipName("arm"))
     }
 }

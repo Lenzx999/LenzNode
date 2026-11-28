@@ -54,21 +54,22 @@ object ProgressParser {
         val message = match.groupValues[2].trim().ifEmpty { "Memproses ($pct%)..." }
         val lower = message.lowercase()
         val suggestedPhase = when {
-            lower.contains("rootfs") ||
-                lower.contains("ubuntu") ||
+            lower.contains("bootstrap") ||
+                lower.contains("runtime") ||
                 lower.contains("ekstrak") ||
                 lower.contains("unduh") ||
                 lower.contains("download") ||
-                pct < 35 -> ServerPhase.INSTALLING_ROOTFS
+                pct < 40 -> ServerPhase.INSTALLING_ROOTFS
 
-            lower.contains("apt") ||
+            lower.contains("pkg") ||
                 lower.contains("dependensi") ||
                 lower.contains("paket") ||
                 lower.contains("node") ||
+                lower.contains("git") ||
                 lower.contains("cloudflared") ||
                 lower.contains("ssh") ||
                 lower.contains("panel") ||
-                pct < 90 -> ServerPhase.INSTALLING_DEPS
+                pct < 92 -> ServerPhase.INSTALLING_DEPS
 
             else -> ServerPhase.STARTING
         }
@@ -98,6 +99,16 @@ object AbiHelper {
         }
     }
 
+    fun resolveTermuxArch(abi: String): String {
+        return when (resolveLinuxArch(abi)) {
+            "arm64" -> "aarch64"
+            "armhf" -> "arm"
+            "amd64" -> "x86_64"
+            "i386" -> "i686"
+            else -> "arm"
+        }
+    }
+
     fun resolveCloudflaredArch(abi: String): String {
         return when (resolveLinuxArch(abi)) {
             "arm64" -> "arm64"
@@ -108,7 +119,7 @@ object AbiHelper {
         }
     }
 
-    fun rootfsTarballName(linuxArch: String): String {
-        return "ubuntu-base-22.04.5-base-$linuxArch.tar.gz"
+    fun bootstrapZipName(termuxArch: String): String {
+        return "bootstrap-$termuxArch.zip"
     }
 }

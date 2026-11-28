@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ==============================================================================
 # LenzNode — Nextcloud Installer Script
 # Kompatibel untuk Android Termux, PRoot Ubuntu, dan Linux Server (Debian/Ubuntu)
@@ -86,7 +86,7 @@ fi
 
 # 4. Buat skrip start.sh
 cat << 'EOF' > "$APP_DIR/start.sh"
-#!/bin/bash
+#!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT="${PORT:-8088}"
 PID_FILE="$DIR/nextcloud.pid"
@@ -115,7 +115,7 @@ chmod +x "$APP_DIR/start.sh"
 
 # 5. Buat skrip stop.sh
 cat << 'EOF' > "$APP_DIR/stop.sh"
-#!/bin/bash
+#!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PID_FILE="$DIR/nextcloud.pid"
 

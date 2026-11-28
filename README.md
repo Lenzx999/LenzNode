@@ -8,17 +8,17 @@
   <p><strong>Mini Server Linux, Penyimpanan Cloud Pribadi &amp; AI Gateway untuk Android (Aplikasi APK &amp; Termux)</strong></p>
 
   <p>
-    <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/version-v2.2.14-blue?style=flat-square" alt="Version"></a>
-    <img src="https://img.shields.io/badge/Android-6.0%E2%80%9316-10B981?style=flat-square" alt="Android">
-    <img src="https://img.shields.io/badge/arsitektur-64--bit%20%7C%2032--bit-06B6D4?style=flat-square" alt="Arsitektur">
-    <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-8B5CF6?style=flat-square" alt="Node.js">
+    <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/version-v2.3.0-blue?style=flat-square" alt="Version"></a>
+    <img src="https://img.shields.io/badge/APK-Android%207.0%E2%80%9316-10B981?style=flat-square" alt="Android APK">
+    <img src="https://img.shields.io/badge/Termux-Android%205.0%E2%80%9316-06B6D4?style=flat-square" alt="Termux CLI">
+    <img src="https://img.shields.io/badge/runtime-100%25%20Native%20Android-8B5CF6?style=flat-square" alt="Native Runtime">
     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-view-f97316?style=flat-square" alt="Changelog"></a>
     <img src="https://img.shields.io/badge/license-MIT-EAB308?style=flat-square" alt="License">
   </p>
 
   <p>
-    <a href="https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-arm64-v8a.apk"><img src="https://img.shields.io/badge/Download%20APK-Android%208.0%E2%80%9316%20(64--bit)-10B981?style=for-the-badge&logo=android&logoColor=white" alt="Download APK 64-bit"></a>
-    <a href="https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-armeabi-v7a.apk"><img src="https://img.shields.io/badge/Download%20APK-Android%206.0%E2%80%937.1%20(32--bit)-0284C7?style=for-the-badge&logo=android&logoColor=white" alt="Download APK 32-bit"></a>
+    <a href="https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-arm64-v8a.apk"><img src="https://img.shields.io/badge/Download%20APK-64--bit%20(arm64--v8a)-10B981?style=for-the-badge&logo=android&logoColor=white" alt="Download APK 64-bit"></a>
+    <a href="https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-armeabi-v7a.apk"><img src="https://img.shields.io/badge/Download%20APK-32--bit%20(armeabi--v7a)-0284C7?style=for-the-badge&logo=android&logoColor=white" alt="Download APK 32-bit"></a>
     <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/Semua%20Rilis-GitHub%20Releases-18181B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Releases"></a>
   </p>
 
@@ -28,48 +28,44 @@
 
 ## Download Aplikasi (APK)
 
-Pilih file APK sesuai versi Android di perangkat Anda (langsung terunduh tanpa perlu login GitHub):
+Pilih file APK di bawah ini (mendukung **Android 7.0 hingga Android 16**, langsung terunduh tanpa perlu login GitHub):
 
 | Versi Android | File APK | Keterangan | Unduh Langsung |
 | :--- | :--- | :--- | :--- |
-| **Android 8.0 – 16** | `LenzNode-arm64-v8a.apk` | **Rekomendasi** untuk mayoritas HP Android saat ini (64-bit) | [**Download (64-bit)**](https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-arm64-v8a.apk) |
-| **Android 6.0 – 7.1** | `LenzNode-armeabi-v7a.apk` | Untuk perangkat Android lawas atau sistem 32-bit | [**Download (32-bit)**](https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-armeabi-v7a.apk) |
+| **Android 7.0 – 16** | `LenzNode-arm64-v8a.apk` | **Rekomendasi** untuk mayoritas perangkat Android 64-bit | [**Download (64-bit)**](https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-arm64-v8a.apk) |
+| **Android 7.0 – 16** | `LenzNode-armeabi-v7a.apk` | Untuk perangkat Android 32-bit | [**Download (32-bit)**](https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-armeabi-v7a.apk) |
 
+> **Perangkat Android 5.0 – 6.x?** Gunakan **Edisi Termux CLI** di bawah ini — tetap ringan dan berjalan penuh tanpa perlu APK.
 > Halaman rilis lengkap: [**github.com/Lenzx999/LenzNode/releases**](https://github.com/Lenzx999/LenzNode/releases/latest)
 
 ---
 
-## 2 Pilihan Cara Pakai
+## 2 Edisi Resmi LenzNode
 
-LenzNode tersedia dalam **2 versi** dengan fitur server dan dashboard yang sama:
+LenzNode tersedia dalam **2 edisi** yang sama-sama berjalan **100% Native Android** (tanpa emulasi berat, sangat ringan & stabil untuk Bot WhatsApp maupun website):
 
-| Pilihan | Cocok Untuk | Cara Pasang | Sistem |
+| Edisi | Kompatibilitas | Cara Pasang | Lingkungan Sistem |
 | :--- | :--- | :--- | :--- |
-| **Aplikasi Android (APK)** | **Android 6.0 – 16** | [**Unduh & pasang file `.apk`**](https://github.com/Lenzx999/LenzNode/releases/latest) | **Ubuntu 22.04** langsung di dalam aplikasi |
-| **Termux CLI** | Pengguna **Termux** (Android 5.0–16+) | Jalankan perintah `install.sh` di Termux | **Termux** |
+| **Aplikasi Android (APK)** | **Android 7.0 – 16** | [**Unduh & pasang file `.apk`**](https://github.com/Lenzx999/LenzNode/releases/latest) | **Native Android** bawaan aplikasi (tanpa perlu Termux) |
+| **Termux CLI** | **Android 5.0 – 16** | Jalankan `install.sh` di **Termux** | **Native Termux** |
 
 ---
 
-## Cara 1: Aplikasi Android (APK)
+## Edisi 1: Aplikasi Android (APK) — Android 7.0 – 16
 
-Cocok bagi pengguna yang ingin langsung memakai server tanpa perlu memasang Termux.
-
-### Pilihan File APK
-
-| File APK | Versi Android | Unduh |
-| :--- | :--- | :--- |
-| `LenzNode-arm64-v8a.apk` | **Android 8.0 – 16** (64-bit, rekomendasi) | [**Download**](https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-arm64-v8a.apk) |
-| `LenzNode-armeabi-v7a.apk` | **Android 6.0 – 7.1** (32-bit) | [**Download**](https://github.com/Lenzx999/LenzNode/releases/latest/download/LenzNode-armeabi-v7a.apk) |
+Cocok untuk pengguna yang ingin langsung memakai server dalam 1 aplikasi tanpa memasang Termux. Kini berjalan **100% native langsung di sistem Android**, sehingga performa Bot WhatsApp, server web, dan pemasangan paket secepat Termux asli tanpa lapisan virtualisasi tambahan.
 
 ### Mode Penggunaan di Aplikasi
-- **Jadikan HP Ini Server**: Menyiapkan Linux Ubuntu 22.04, Node.js, OpenSSH (`2222`), `cloudflared`, dan Dashboard (`8080`). Sudah dilengkapi **Terminal** bawaan lengkap (tombol `ESC`, `TAB`, `CTRL`, `ALT`, panah) dan **File Manager** (tekan lama untuk salin, bagikan ke aplikasi lain, buat link ber-PIN, edit, ubah nama, hapus).
+- **Jadikan HP Ini Server**: Otomatis menyiapkan Node.js, Git, OpenSSH (`2222`), `cloudflared`, pengelola paket `pkg`/`apt`, dan Dashboard (`8080`). Sudah dilengkapi **Terminal** interaktif bawaan (tombol `ESC`, `TAB`, `CTRL`, `ALT`, panah) dan **File Manager** (tekan lama untuk salin, bagikan ke aplikasi lain, buat link ber-PIN, edit, ubah nama, hapus).
 - **Akses Server Lain**: Hubungkan aplikasi ke server LenzNode lain memakai IP lokal atau URL Tunnel beserta **Token Akses (`lnz_...`)** dari menu *Pengaturan ➜ Jaringan*.
 
 ---
 
-## Cara 2: Termux CLI
+## Edisi 2: Termux CLI — Android 5.0 – 16
 
-Buka aplikasi **Termux** (disarankan versi [F-Droid](https://f-droid.org/packages/com.termux/)), lalu jalankan:
+Direkomendasikan untuk perangkat **Android 5.0 – 6.x**, atau pengguna **Android 7.0 – 16** yang sudah terbiasa memakai **Termux**.
+
+Buka aplikasi **Termux** (disarankan versi [F-Droid](https://f-droid.org/packages/com.termux/)), lalu jalankan satu perintah ini:
 
 ```bash
 pkg update -y && pkg install git -y && rm -rf LenzNode && git clone https://github.com/Lenzx999/LenzNode.git && cd LenzNode && bash install.sh
@@ -77,18 +73,17 @@ pkg update -y && pkg install git -y && rm -rf LenzNode && git clone https://gith
 
 ---
 
-## Perbedaan Perintah Terminal (Aplikasi APK vs Termux)
+## Perintah Dasar Terminal (Sama untuk APK & Termux)
 
-Karena **Aplikasi APK** memakai sistem **Ubuntu 22.04**, perintahnya berbeda dengan **Termux**:
+Karena **Aplikasi APK** dan **Termux CLI** kini sama-sama berjalan **Native Android**, seluruh perintah dan folder kerjanya seragam:
 
-| Kebutuhan | Aplikasi Android (APK) | Termux |
-| :--- | :--- | :--- |
-| Perbarui daftar paket | `apt update` | `pkg update` |
-| Pasang paket / aplikasi | `apt install <nama-paket> -y` | `pkg install <nama-paket> -y` |
-| Hapus paket | `apt remove <nama-paket>` | `pkg uninstall <nama-paket>` |
-| Folder kerja awal | `/root/workspace` | `~/workspace` |
-| Kelola / update LenzNode | Lewat menu **Pengaturan** & **Logs** di aplikasi | `lenz status`, `lenz update`, `lenz restart`, `lenz stop`, `lenz logs` |
-| Jalankan manual | Otomatis saat aplikasi dibuka | `./start.sh` atau `lenz restart` |
+| Kebutuhan | Perintah |
+| :--- | :--- |
+| Perbarui daftar paket | `pkg update` *(atau `apt update`)* |
+| Pasang paket tambahan (`python`, `php`, `ffmpeg`, dll.) | `pkg install <nama-paket>` *(atau `apt install <nama-paket>`)* |
+| Hapus paket | `pkg remove <nama-paket>` |
+| Folder kerja awal | `~/workspace` |
+| Kelola / update LenzNode | Lewat menu **Pengaturan** di dashboard *(atau perintah `lenz status`, `lenz update`, `lenz restart` di Termux CLI)* |
 
 ---
 
@@ -104,7 +99,7 @@ Karena **Aplikasi APK** memakai sistem **Ubuntu 22.04**, perintahnya berbeda den
 ## Fitur Utama
 
 - **Pemantauan Real-Time**: Pantau CPU, RAM, penyimpanan, suhu, baterai, serta kontrol senter.
-- **Terminal Bawaan**: Ketik perintah langsung di Terminal aplikasi Android maupun lewat Terminal di browser.
+- **Terminal Bawaan**: Ketik perintah langsung di Terminal aplikasi Android maupun lewat Terminal di browser tanpa batasan RAM buatan.
 - **File Manager**: Tekan lama untuk salin/tempel folder, ekstrak atau unduh ZIP, bagikan ke aplikasi lain, atau buat link unduh ber-PIN.
 - **Logs Server & PM2**: Pembaruan otomatis dengan filter kategori (`Semua`, `Keamanan`, `Jaringan`, `Sistem`, `Error`) dan pilihan log per aplikasi.
 - **App Center & Pembaruan 1-Klik**: Pasang layanan seperti **9Router**, **Nextcloud**, dan **Immich**, serta update langsung dari GitHub.

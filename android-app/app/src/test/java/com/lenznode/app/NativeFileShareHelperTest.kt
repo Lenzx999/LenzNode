@@ -11,18 +11,26 @@ import java.util.zip.ZipFile
 class NativeFileShareHelperTest {
 
     @Test
-    fun `maps server paths safely into rootfs and blocks traversal`() {
+    fun `maps native android and legacy paths safely and blocks traversal`() {
         val base = Files.createTempDirectory("lenz-share-path-test").toFile()
         try {
-            val filesDir = File(base, "files").apply { mkdirs() }
-            val workspace = File(filesDir, "rootfs/root/workspace").apply { mkdirs() }
+            val appRoot = File(base, "app").apply { mkdirs() }
+            val filesDir = File(appRoot, "files").apply { mkdirs() }
+            File(appRoot, "usr").mkdirs()
+            val workspace = File(appRoot, "home/workspace").apply { mkdirs() }
             val sample = File(workspace, "hello.txt").apply { writeText("halo") }
 
-            val resolvedAbs = NativeFileShareHelper.resolveServerPath(filesDir, "/root/workspace/hello.txt")
-            assertEquals(sample.canonicalPath, resolvedAbs.canonicalPath)
+            val resolvedNative = NativeFileShareHelper.resolveServerPath(
+                filesDir,
+                "/data/data/com.lenznode.app/home/workspace/hello.txt"
+            )
+            assertEquals(sample.canonicalPath, resolvedNative.canonicalPath)
 
             val resolvedHome = NativeFileShareHelper.resolveServerPath(filesDir, "~/workspace/hello.txt")
             assertEquals(sample.canonicalPath, resolvedHome.canonicalPath)
+
+            val resolvedLegacy = NativeFileShareHelper.resolveServerPath(filesDir, "/root/workspace/hello.txt")
+            assertEquals(sample.canonicalPath, resolvedLegacy.canonicalPath)
 
             val sdcardDir = File(base, "sdcard").apply { mkdirs() }
             val sdFile = File(sdcardDir, "Download/doc.pdf").apply {
@@ -44,7 +52,7 @@ class NativeFileShareHelperTest {
     fun `rejects traversal outside sdcard`() {
         val base = Files.createTempDirectory("lenz-share-sd-traversal-test").toFile()
         try {
-            val filesDir = File(base, "files").apply { mkdirs() }
+            val filesDir = File(base, "app/files").apply { mkdirs() }
             val sdcardDir = File(base, "sdcard").apply { mkdirs() }
             NativeFileShareHelper.resolveServerPath(
                 filesDir,
@@ -57,12 +65,12 @@ class NativeFileShareHelperTest {
     }
 
     @Test(expected = SecurityException::class)
-    fun `rejects traversal outside rootfs`() {
+    fun `rejects traversal outside app root`() {
         val base = Files.createTempDirectory("lenz-share-traversal-test").toFile()
         try {
-            val filesDir = File(base, "files").apply { mkdirs() }
-            File(filesDir, "rootfs").mkdirs()
-            NativeFileShareHelper.resolveServerPath(filesDir, "/root/../../secret.txt")
+            val appRoot = File(base, "app").apply { mkdirs() }
+            val filesDir = File(appRoot, "files").apply { mkdirs() }
+            NativeFileShareHelper.resolveServerPath(filesDir, "/data/data/com.lenznode.app/../../secret.txt")
         } finally {
             base.deleteRecursively()
         }
@@ -72,9 +80,10 @@ class NativeFileShareHelperTest {
     fun `prepares file directly and zips directory into shared-exports`() {
         val base = Files.createTempDirectory("lenz-share-zip-test").toFile()
         try {
-            val filesDir = File(base, "files").apply { mkdirs() }
-            val cacheDir = File(base, "cache").apply { mkdirs() }
-            val projectDir = File(filesDir, "rootfs/root/workspace/my-app").apply { mkdirs() }
+            val appRoot = File(base, "app").apply { mkdirs() }
+            val filesDir = File(appRoot, "files").apply { mkdirs() }
+            val cacheDir = File(appRoot, "cache").apply { mkdirs() }
+            val projectDir = File(appRoot, "home/workspace/my-app").apply { mkdirs() }
             File(projectDir, "index.js").writeText("console.log(1);")
             File(projectDir, "sub").mkdirs()
             File(projectDir, "sub/readme.md").writeText("# App")
@@ -82,7 +91,7 @@ class NativeFileShareHelperTest {
             val (fileTarget, fileMime) = NativeFileShareHelper.prepareSharePayload(
                 filesDir,
                 cacheDir,
-                "/root/workspace/my-app/index.js"
+                "/data/data/com.lenznode.app/home/workspace/my-app/index.js"
             )
             assertEquals("index.js", fileTarget.name)
             assertEquals("text/javascript", fileMime)
@@ -90,7 +99,7 @@ class NativeFileShareHelperTest {
             val (zipTarget, zipMime) = NativeFileShareHelper.prepareSharePayload(
                 filesDir,
                 cacheDir,
-                "/root/workspace/my-app"
+                "~/workspace/my-app"
             )
             assertEquals("my-app.zip", zipTarget.name)
             assertEquals("application/zip", zipMime)
@@ -98,8 +107,8 @@ class NativeFileShareHelperTest {
 
             ZipFile(zipTarget).use { zf ->
                 val names = zf.entries().toList().map { it.name }
-                assertTrue(names.contains("index.js"))
-                assertTrue(names.contains("sub/readme.md"))
+                assertTrue(names.contains("my-app/index.js"))
+                assertTrue(names.contains("my-app/sub/readme.md"))
             }
         } finally {
             base.deleteRecursively()

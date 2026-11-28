@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ==============================================================================
 # LenzNode — Immich Installer Script
 # Kompatibel untuk Android Termux, PRoot Ubuntu, dan Linux Server (Debian/Ubuntu)
@@ -94,7 +94,7 @@ fi
 
 # 3. Buat skrip start.sh
 cat << 'EOF' > "$APP_DIR/start.sh"
-#!/bin/bash
+#!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT="${PORT:-2283}"
 PID_FILE="$DIR/immich.pid"
@@ -123,7 +123,7 @@ chmod +x "$APP_DIR/start.sh"
 
 # 4. Buat skrip stop.sh
 cat << 'EOF' > "$APP_DIR/stop.sh"
-#!/bin/bash
+#!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PID_FILE="$DIR/immich.pid"
 
