@@ -107,8 +107,8 @@ class NativeFileShareHelperTest {
 
             ZipFile(zipTarget).use { zf ->
                 val names = zf.entries().toList().map { it.name }
-                assertTrue(names.contains("my-app/index.js"))
-                assertTrue(names.contains("my-app/sub/readme.md"))
+                assertTrue(names.contains("index.js"))
+                assertTrue(names.contains("sub/readme.md"))
             }
         } finally {
             base.deleteRecursively()
