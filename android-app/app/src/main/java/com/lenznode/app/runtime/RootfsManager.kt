@@ -197,6 +197,7 @@ class RootfsManager(private val context: Context) {
             "GIT_TEMPLATE_DIR" to "$usrPath/share/git-core/templates",
             "LENZ_BRIDGE_URL" to "http://127.0.0.1:48080",
             "LENZ_APP_MODE" to "android-apk",
+            "LENZ_APK_VERSION" to BuildConfig.VERSION_NAME,
             "LENZ_ARCH" to linuxArch,
             "PANEL_PORT" to "8080",
             "SSH_PORT" to "2222",

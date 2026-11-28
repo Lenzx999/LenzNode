@@ -1,5 +1,8 @@
 {
   "version": "2.3.0",
+  "panelVersion": "2.3.0",
+  "apkVersion": "2.3.0",
+  "termuxVersion": "2.3.0",
   "name": "LenzNode",
   "author": "Lenz",
   "repo": "https://github.com/Lenzx999/LenzNode.git",
