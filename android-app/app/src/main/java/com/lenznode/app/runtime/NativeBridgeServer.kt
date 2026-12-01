@@ -187,6 +187,7 @@ class NativeBridgeServer(
             BatteryManager.BATTERY_PLUGGED_AC -> "AC"
             BatteryManager.BATTERY_PLUGGED_USB -> "USB"
             BatteryManager.BATTERY_PLUGGED_WIRELESS -> "WIRELESS"
+            BatteryManager.BATTERY_PLUGGED_DOCK -> "DOCK"
             else -> "UNPLUGGED"
         }
 

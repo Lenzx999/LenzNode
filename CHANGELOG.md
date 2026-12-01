@@ -6,6 +6,20 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ---
 
+## v2.3.1 (2026-12-01)
+
+### Optimasi Kecepatan Terminal APK & Deteksi CPU/Baterai Android 14–17
+* **Terminal Aplikasi APK Lebih Responsif (`panel/server.js`, `index.html`)**:
+  * Mengaktifkan `socket.setNoDelay(true)` pada jalur WebSocket (`/ws/pty` & `/ws/terminal`) untuk menghilangkan delay *Nagle's Algorithm* saat mengetik.
+  * Menambahkan penggabungan output cerdas (*leading-edge flush + micro-batching* 12 ms / 16 KB) berbasis `StringDecoder('utf8')` dan optimasi `decodeWsFrames` agar ketikan tetap instan (`0 ms`) sekaligus mencegah WebView tersendat saat output ramai (`npm install`, `pkg install`, log Bot WA).
+  * Menjeda polling statistik latar belakang saat tab `#tab-terminal` aktif, mengubah pembaruan cache disk `df -k` menjadi asinkron agar tidak membekukan *event loop* Node.js, serta menyinkronkan event `resize` `xterm.js` (dengan `scrollback: 800` dan fallback font monospace sistem).
+* **Deteksi CPU & Baterai Android Terbaru (`panel/server.js`, `NativeBridgeServer.kt`, `README.md`)**:
+  * Menambahkan `sumUidProcStatTicks()` & fallback `/proc/loadavg` di `getCpuUsagePercent()` untuk **Termux CLI** agar pemakaian CPU proses Node, Bot WA, PM2, dan `cloudflared` tetap terbaca akurat pada Android 8–17 meskipun `/proc/stat` dibatasi SELinux.
+  * Menambahkan dukungan `BATTERY_PLUGGED_DOCK` (`DOCK`) di `NativeBridgeServer.kt` serta langsung me-reset cache awal saat data baterai resmi pertama kali diterima di APK.
+  * Memperbarui `README.md` dengan panduan **Termux:API** (F-Droid), izin *Unrestricted Battery*, dan catatan *Phantom Process Killer* untuk Termux CLI di Android 13–17.
+
+---
+
 ## v2.3.0 (2026-11-29)
 
 ### 100% Native Android Runtime (Zero PRoot & Zero Ubuntu) + `lenz-pkg`

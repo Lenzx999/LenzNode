@@ -8,7 +8,7 @@
   <p><strong>Mini Server Linux, Penyimpanan Cloud Pribadi &amp; AI Gateway untuk Android (Aplikasi APK &amp; Termux)</strong></p>
 
   <p>
-    <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/version-v2.3.0-blue?style=flat-square" alt="Version"></a>
+    <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/version-v2.3.1-blue?style=flat-square" alt="Version"></a>
     <img src="https://img.shields.io/badge/APK-Android%207.0%E2%80%9316-10B981?style=flat-square" alt="Android APK">
     <img src="https://img.shields.io/badge/Termux-Android%205.0%E2%80%9316-06B6D4?style=flat-square" alt="Termux CLI">
     <img src="https://img.shields.io/badge/runtime-100%25%20Native%20Android-8B5CF6?style=flat-square" alt="Native Runtime">
@@ -61,15 +61,28 @@ Cocok untuk pengguna yang ingin langsung memakai server dalam 1 aplikasi tanpa m
 
 ---
 
-## Edisi 2: Termux CLI — Android 5.0 – 16
+## Edisi 2: Termux CLI — Android 5.0 – 17
 
-Direkomendasikan untuk perangkat **Android 5.0 – 6.x**, atau pengguna **Android 7.0 – 16** yang sudah terbiasa memakai **Termux**.
+Direkomendasikan untuk perangkat **Android 5.0 – 6.x**, atau pengguna **Android 7.0 – 17** yang sudah terbiasa memakai **Termux**.
 
 Buka aplikasi **Termux** (disarankan versi [F-Droid](https://f-droid.org/packages/com.termux/)), lalu jalankan satu perintah ini:
 
 ```bash
 pkg update -y && pkg install git -y && rm -rf LenzNode && git clone https://github.com/Lenzx999/LenzNode.git && cd LenzNode && bash install.sh
 ```
+
+### Agar Baterai, Sensor & Hardware Terdeteksi di Android 13 – 17 (Termux CLI)
+Pada Android versi terbaru tanpa root, akses langsung sistem ke file sensor baterai dan `/proc/stat` dibatasi oleh Android:
+1. Pasang aplikasi pendamping [**Termux:API**](https://f-droid.org/packages/com.termux.api/) dari sumber yang sama (**F-Droid**, jangan dicampur dengan Play Store agar tanda tangan aplikasi cocok), lalu jalankan sekali perintah ini di Termux untuk memastikan paket pendukung terpasang:
+   ```bash
+   pkg install -y termux-api && termux-battery-status
+   ```
+2. Jika muncul permintaan izin sistem (kamera untuk senter / lokasi / notifikasi), pilih **Izinkan**. Dengan **Termux:API**, pembacaan **Baterai (%, Voltase, Arus, Suhu Baterai), Senter, dan Getar** akan langsung terbaca di dashboard.
+3. **Pemakaian CPU (%)** otomatis dihitung dari seluruh proses milik Termux (Node, Bot WA, PM2, `cloudflared`), sedangkan **suhu SoC CPU** pada perangkat tanpa root mengikuti izin kernel masing-masing HP.
+4. *(Tips kestabilan Android 12–17)* Jika proses server/Bot WA di Termux sering berhenti mendadak dengan `signal 9`, aktifkan **Disable child process restrictions** di *Opsi Pengembang (Developer Options)* atau jalankan via ADB:
+   ```bash
+   adb shell device_config put activity_manager max_phantom_processes 2147483647
+   ```
 
 ---
 
@@ -108,8 +121,9 @@ Karena **Aplikasi APK** dan **Termux CLI** kini sama-sama berjalan **Native Andr
 
 ## Agar Server Tetap Aktif 24 Jam
 
-1. Buka *Pengaturan HP ➜ Aplikasi ➜ LenzNode (atau Termux) ➜ Baterai*, pilih **Tidak Dibatasi (*Unrestricted*)**.
+1. Buka *Pengaturan HP ➜ Aplikasi ➜ LenzNode (atau Termux dan Termux:API) ➜ Baterai*, pilih **Tidak Dibatasi (*Unrestricted*)**.
 2. Kunci aplikasi **LenzNode** / **Termux** di menu *Recent Apps* agar tidak ditutup sistem.
+3. Pada **Android 12–17**, jika ingin menjalankan banyak bot sekaligus di Termux CLI, pastikan *Disable child process restrictions* aktif di *Opsi Pengembang* bila tersedia.
 
 ---
 
