@@ -11,8 +11,8 @@ android {
         applicationId = "com.lenznode.app"
         minSdk = 24
         targetSdk = 28
-        versionCode = 236
-        versionName = "2.3.1"
+        versionCode = 237
+        versionName = "2.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

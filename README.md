@@ -8,7 +8,7 @@
   <p><strong>Mini Server Linux, Penyimpanan Cloud Pribadi &amp; AI Gateway untuk Android (Aplikasi APK &amp; Termux)</strong></p>
 
   <p>
-    <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/version-v2.3.1-blue?style=flat-square" alt="Version"></a>
+    <a href="https://github.com/Lenzx999/LenzNode/releases/latest"><img src="https://img.shields.io/badge/version-v2.3.2-blue?style=flat-square" alt="Version"></a>
     <img src="https://img.shields.io/badge/APK-Android%207.0%E2%80%9316-10B981?style=flat-square" alt="Android APK">
     <img src="https://img.shields.io/badge/Termux-Android%205.0%E2%80%9316-06B6D4?style=flat-square" alt="Termux CLI">
     <img src="https://img.shields.io/badge/runtime-100%25%20Native%20Android-8B5CF6?style=flat-square" alt="Native Runtime">

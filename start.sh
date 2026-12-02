@@ -421,9 +421,13 @@ ensure_cloudflare_tunnel() {
         return 1
     fi
 
+    if [ "$1" != "force-cli-tunnel" ]; then
+        sleep 1
+    fi
+
     if ! pgrep -x cloudflared >/dev/null 2>&1; then
         rm -f "$TUNNEL_LOG" 2>/dev/null || true
-        nohup env GOGC=20 GOMEMLIMIT=32MiB "$CF_BIN" tunnel --url "http://127.0.0.1:${PANEL_PORT:-8080}" > "$TUNNEL_LOG" 2>&1 &
+        nohup env GOGC=50 GOMEMLIMIT=96MiB "$CF_BIN" tunnel --url "http://127.0.0.1:${PANEL_PORT:-8080}" > "$TUNNEL_LOG" 2>&1 &
         disown $! 2>/dev/null || true
     fi
 

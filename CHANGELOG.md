@@ -6,6 +6,18 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ---
 
+## v2.3.2 (2026-12-03)
+
+### Perbaikan Stabilitas Cloudflare Tunnel (Termux CLI & Aplikasi APK)
+* **Menghilangkan Bug Tunnel Macet Pasca-Update (`panel/server.js`, `start.sh`)**:
+  * Mengganti deteksi `pgrep -f "cloudflared.*tunnel"` (yang rentan *self-match* subshell dan mengabaikan proses `cloudflared` yatim pasca `lenz update` / `update.sh`) dengan `findRunningCloudflaredPids()` & `killOrphanCloudflared()` berbasis `/proc/<pid>/cmdline`.
+  * Saat `startPublicTunnel()` atau `POST /api/tunnel/reconnect` dipanggil (termasuk setelah update & restart PM2), proses `cloudflared` yatim dibersihkan dulu lalu dijalankan ulang secara terkontrol oleh `panel/server.js`, sehingga status dan URL publik di Dashboard maupun `logs/tunnel-url.txt` selalu sinkron.
+* **Reliabilitas `cloudflared` & Keamanan OTA Upgrade (`panel/server.js`, `RootfsManager.kt`)**:
+  * Menaikkan batas memori `cloudflared` (`GOGC=50`, `GOMEMLIMIT=96MiB`), memastikan `SSL_CERT_FILE` terpasang, mencatat log error `cloudflared` ke `logs/cloudflared.log` & `panel.log`, serta menghentikan fallback diam-diam ke `free.pinggy.io` saat tunnel mengalami gangguan jaringan.
+  * Memastikan `RootfsManager.isBootstrapped()` memverifikasi keberadaan binary `cloudflared` saat startup APK dan melindungi pengguna APK PRoot lama (`v2.2.14`) agar 1-Klik OTA Update tidak menimpa skrip bootstrap PRoot.
+
+---
+
 ## v2.3.1 (2026-12-01)
 
 ### Optimasi Kecepatan Terminal APK & Deteksi CPU/Baterai Android 14–17

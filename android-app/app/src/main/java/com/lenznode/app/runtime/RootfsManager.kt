@@ -48,6 +48,9 @@ class RootfsManager(private val context: Context) {
     private val sshdBinary: File
         get() = File(usrDir, "bin/sshd")
 
+    private val cloudflaredBinary: File
+        get() = File(usrDir, "bin/cloudflared")
+
     private val bundleVersionFile: File
         get() = File(bundleDir, ".bundle_version")
 
@@ -61,6 +64,7 @@ class RootfsManager(private val context: Context) {
         return (bootstrapMarker.exists() || readyMarker.exists()) &&
             bashBinary.exists() &&
             nodeBinary.exists() &&
+            cloudflaredBinary.exists() &&
             panelEntry.exists()
     }
 
